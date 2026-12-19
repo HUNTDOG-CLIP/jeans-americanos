@@ -226,8 +226,8 @@ const suave=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 function pose(t){const ancho=innerWidth>860,alto=Math.min(1.08,innerHeight/812),k=Math.sin(t*.8),f=quieto?0:1;
  const A=ancho?{x:0,y:.2+Math.sin(t*1.05)*.028*f,s:.98}:{x:0,y:mh*(.25+(1-alto)*.2)+Math.sin(t*1.05)*.02*f,s:.49*alto};
  A.y+=(medida.l-1)*.7*A.s;A.ry=giro+k*.3*f+mx*.5*f-.12;A.rx=my*.16*f+.03;A.rz=0;
- const s2=ancho?2.7:1.7,B={s:s2,x:(ancho?mw*.52:0)-.2*s2,y:(ancho?.1:mh*.62)-.95*s2,ry:Math.PI+.12+mx*.22*f,rx:.1,rz:0};
- const D={s:ancho?1.1:.66*alto,x:ancho?mw*.42:0,y:ancho?0:mh*.43,ry:Math.PI*2+k*.35*f+.2,rx:.02,rz:0};
+ const s2=ancho?3.1:1.8,B={s:s2,x:(ancho?mw*.52:0)-.2*s2,y:(ancho?.1:mh*.62)-.95*s2,ry:Math.PI+.12+mx*.22*f,rx:.1,rz:0};
+ const D={s:ancho?1.1:.55*alto,x:ancho?mw*.42:0,y:ancho?0:mh*.52,ry:Math.PI*2+k*.35*f+.2,rx:.02,rz:0};
  const p=scrollY/innerHeight,a=suave(p),b=suave(p-1),r={};for(const q in A)r[q]=A[q]+(B[q]-A[q])*a+(D[q]-B[q])*b;return r}
 const forma={x:0,y:0},medida={w:1,l:1},META={Recto:[0,0],Holgado:[1,0],'Bota ancha':[-.18,1]};
 let primero=true;
@@ -235,7 +235,7 @@ function cuadro(ms){requestAnimationFrame(cuadro);
  const t=ms/1000,dt=Math.min(.033,t-ant||.016);ant=t;
  if(document.hidden||$('#lista').getBoundingClientRect().top<=0)return;
  if(agarre==null){giro+=vgiro*dt;vgiro*=Math.exp(-2.4*dt);giro-=giro*Math.min(1,.55*dt)}
- const q0=Math.min(1,dt*9);medida.w+=(.9+(E.talla-36)/18*.34-medida.w)*q0;medida.l+=(.86+(E.largo-28)/10*.28-medida.l)*q0;if(quieto){medida.w=.9+(E.talla-36)/18*.34;medida.l=.86+(E.largo-28)/10*.28}
+ const q0=Math.min(1,dt*9);medida.w+=(.9+(E.talla-36)/18*.34-medida.w)*q0;medida.l+=(.94+(E.largo-28)/10*.25-medida.l)*q0;if(quieto){medida.w=.9+(E.talla-36)/18*.34;medida.l=.94+(E.largo-28)/10*.25}
  const p=scrollY/innerHeight,m=pose(t),en=suave(p-1.2),[fx,fy]=META[E.corte];
  forma.x+=(fx*en-forma.x)*Math.min(1,dt*6);forma.y+=(fy*en-forma.y)*Math.min(1,dt*6);
  if(quieto){act.saltar(m);prox.saltar({...esquina(),s:p>.1?0:esquina().s});libre.saltar({s:0})}

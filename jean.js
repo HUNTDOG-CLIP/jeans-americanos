@@ -7,12 +7,14 @@ const perfil=k=>y=>{
  let i=0;while(y>k[i+1][0])i++;
  const p=j=>k[Math.min(n,Math.max(0,j))],m=j=>{const a=p(j-1),b=p(j+1);return(b[1]-a[1])/(b[0]-a[0])},h=k[i+1][0]-k[i][0],t=(y-k[i][0])/h,t2=t*t,t3=t2*t;
  return(2*t3-3*t2+1)*k[i][1]+(t3-2*t2+t)*h*m(i)+(3*t2-2*t3)*k[i+1][1]+(t3-t2)*h*m(i+1)};
-const ancho=perfil([[1.35,.5],[1.5,.522],[1.65,.526],[1.85,.475],[2,.428],[2.14,.412]]),
- frente=perfil([[1.35,.27],[1.55,.285],[1.75,.29],[1.95,.265],[2.14,.255]]),
- atras=perfil([[1.35,.3],[1.55,.345],[1.72,.37],[1.9,.325],[2.14,.275]]),
- prx=perfil([[0,.168],[.5,.176],[.95,.19],[1.25,.228],[1.42,.262],[1.7,.262]]),
- pcx=perfil([[0,.3],[.5,.288],[.95,.276],[1.25,.268],[1.42,.262],[1.7,.262]]),
- prz=perfil([[0,.176],[.5,.183],[.95,.2],[1.25,.25],[1.42,.28],[1.7,.3]]);
+// Medidas de un jean recto W34 L32 (1 unidad = 50 cm): cintura 86, cadera 98, muslo 60, rodilla 46, ruedo 41 cm de contorno.
+const ancho=perfil([[1.4,.358],[1.55,.366],[1.7,.367],[1.85,.35],[2,.326],[2.14,.316]]),
+ frente=perfil([[1.4,.195],[1.6,.212],[1.8,.214],[2,.2],[2.14,.195]]),
+ atras=perfil([[1.4,.205],[1.55,.25],[1.72,.28],[1.9,.256],[2.14,.216]]),
+ prx=perfil([[0,.127],[.45,.13],[.9,.14],[1.2,.16],[1.45,.18],[1.7,.183]]),
+ pcx=perfil([[0,.205],[.45,.197],[.9,.189],[1.2,.184],[1.45,.181],[1.7,.183]]),
+ prz=perfil([[0,.134],[.45,.141],[.9,.152],[1.2,.176],[1.45,.203],[1.7,.22]]),
+ pcz=perfil([[0,-.034],[.45,-.03],[.9,-.004],[1.2,.002],[1.5,-.008],[1.7,0]]); // la pierna cae apenas hacia atrás desde la rodilla
 const azar=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)};
 function ruido(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),f=t=>t*t*(3-2*t),a=f(x-X),b=f(y-Y),c=f(z-Z);
  const l=(k)=>mix(mix(azar(X,Y,Z+k),azar(X+1,Y,Z+k),a),mix(azar(X,Y+1,Z+k),azar(X+1,Y+1,Z+k),a),b);return mix(l(0),l(1),c)*2-1}
@@ -21,27 +23,26 @@ function arruga(x,y,z,s){const q=s*7.3;
  return ruido(x*3+q,y*2.6,z*3)*.013
   +cresta(ruido(x*4+q,y*13+x*5,z*4))*.0085*(1-ss(.1,.42,y))
   +cresta(ruido(x*3.2+q,y*9-x*4,z*3.2))*.0075*gs(y,.95,.26)
-  +cresta(ruido(x*2.4+q,(y+x*.75)*9,z*1.5))*.009*gs(y,1.42,.22)
+  +cresta(ruido(x*2.4+q,(y+x*.75)*9,z*1.5))*.009*gs(y,1.48,.2)
   +ruido(x*11+q,y*15,z*11)*.0022*(1-ss(1.95,2.02,y))}
 const UF=.14;
 function base(u,y,s){
- const t=ss(1.4,1.62,y),a=u*Math.PI*2;
- let x=pcx(y)-prx(y)*Math.cos(a),z=prz(y)*Math.sin(a)*(Math.sin(a)<0?1.07:1);
- if(t>0){const w=ancho(y),f=frente(y),b=atras(y);let X=0,Z;
-  if(u<UF)Z=f*u/UF;else if(u>1-UF)Z=-b*(1-u)/UF;
-  else{const k=(u-UF)/(1-2*UF)*Math.PI;X=w*Math.sin(k)**.94;Z=Math.cos(k);Z*=Z>0?f:b}
+ const t=ss(1.47,1.67,y),a=u*Math.PI*2;
+ let x=pcx(y)-prx(y)*Math.cos(a),z=pcz(y)+prz(y)*Math.sin(a)*(Math.sin(a)<0?1.05:1);
+ if(t>0){const w=ancho(y),f=frente(y),b=atras(y),surco=.085*gs(y,1.68,.15);let X=0,Z;
+  if(u<UF)Z=f*u/UF;else if(u>1-UF)Z=-b*(1-surco)*(1-u)/UF;
+  else{const k=(u-UF)/(1-2*UF)*Math.PI;X=w*Math.sin(k)**.94;Z=Math.cos(k);Z*=Z>0?f:b*(1-surco*gs(k,Math.PI,.5))}
   x=mix(x,X,t);z=mix(z,Z,t)}
- x*=.8;z*=.84;
- return[x,y-.07*Math.max(0,z)/.26*ss(1.6,2.1,y),z]}
+ return[x,y-.055*Math.max(0,z)/.2*ss(1.6,2.1,y),z]}
 export function punto(u,y,s,off=0){
- const t=ss(1.4,1.62,y),lim=t>.5&&u>=UF&&u<=1-UF,c=v=>lim?Math.min(1-UF,Math.max(UF,v)):v,e=.006;
+ const t=ss(1.47,1.67,y),lim=t>.5&&u>=UF&&u<=1-UF,c=v=>lim?Math.min(1-UF,Math.max(UF,v)):v,e=.006;
  const n0=(p,q)=>{const A=base(c(p+e),q,s),B=base(c(p-e),q,s),C=base(p,q+e,s),D=base(p,q-e,s);
   const U=[A[0]-B[0],A[1]-B[1],A[2]-B[2]],Y=[C[0]-D[0],C[1]-D[1],C[2]-D[2]];
   const n=[U[1]*Y[2]-U[2]*Y[1],U[2]*Y[0]-U[0]*Y[2],U[0]*Y[1]-U[1]*Y[0]],l=Math.hypot(...n)||1;return n.map(v=>v/l)};
  const p=base(u,y,s),n=n0(u,y),w=arruga(...p,s),d=w+off;
  return{p:[(p[0]+n[0]*d)*s,p[1]+n[1]*d,p[2]+n[2]*d],n:[n[0]*s,n[1],n[2]],w}}
 const desgaste=(u,y,w)=>[
- Math.min(1,.1+.72*gs(u,.27,.12)*ss(.25,.95,y)*(1-ss(1.45,1.8,y))+.42*gs(u,.71,.11)*ss(1.35,1.6,y)*(1-ss(1.85,2,y))+.25*gs(u,.73,.14)*gs(y,.95,.3)+.18*gs(y,.02,.05)+w*16),
+ Math.min(1,.1+.5*gs(u,.27,.1)*ss(.2,1,y)*(1-ss(1.35,1.75,y))+.42*gs(u,.71,.11)*ss(1.35,1.6,y)*(1-ss(1.85,2,y))+.25*gs(u,.73,.14)*gs(y,.95,.3)+.18*gs(y,.02,.05)+w*16),
  Math.min(1,Math.max(.25,(1-.5*(gs(u,0,.09)+gs(u,1,.09))*ss(.5,1.45,y)*(1-ss(1.6,1.75,y)))*(1+w*20)))];
 class Malla{constructor(){this.p=[];this.n=[];this.t=[];this.d=[];this.i=[]}
  rejilla(nu,nv,f,inv,omitir){const o=this.p.length/3,P=[];
@@ -71,9 +72,9 @@ export function geometrias(chico){
  const remache=(s,u,y,r=.011,off=.008)=>{const q=punto(u,y,s,off),g=new THREE.SphereGeometry(r,14,8,0,6.3,0,1.6);g.scale(1,.55,1);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...q.n)));g.translate(...q.p);
   const o=metal.p.length/3;metal.p.push(...g.attributes.position.array);metal.n.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++){metal.t.push(0,0);metal.d.push(0,1)}metal.i.push(...[...g.index.array].map(i=>i+o))};
  for(const s of[1,-1]){
-  tela.rejilla(nu,nv,(a,b)=>{const y=b*2.1,r=punto(a,y,s);return{p:r.p,uv:[a*5.5,y*5],d:desgaste(a,y,r.w)}},s<0,(a,b)=>(a<UF-.001||a>=1-UF-.001)&&b*2.1>1.6);
-  tela.panel(s,(a,b)=>[mix(UF,1-UF,a),mix(1.985,2.12,b)],chico?40:80,8,.014,1.6,null,true); // cintura
-  tela.panel(s,(a,b)=>[mix(.478,.5,a),mix(.02,1.985,b)],6,chico?90:170,.006,1.5); // costado
+  tela.rejilla(nu,nv,(a,b)=>{const y=b*2.1,r=punto(a,y,s);return{p:r.p,uv:[a*5.5,y*5],d:desgaste(a,y,r.w)}},s<0,(a,b)=>(a<UF-.001||a>=1-UF-.001)&&b*2.1>1.65);
+  tela.panel(s,(a,b)=>[mix(UF,1-UF,a),mix(2.015,2.11,b)],chico?40:80,8,.014,1.6,null,true); // cintura
+  tela.panel(s,(a,b)=>[mix(.478,.5,a),mix(.02,2.015,b)],6,chico?90:170,.006,1.5); // costado
   // bolsillo de atrás
   const bols=(a,b)=>{const u=mix(.606,.79,a),pico=1-Math.abs(a-.5)*2;return[mix(.698,u,mix(.88,1,b)),mix(1.555-.04*pico,1.83+.012*(a-.5),b)]};
   tela.panel(s,bols,chico?16:28,chico?18:30,.012,1.4);
@@ -83,28 +84,28 @@ export function geometrias(chico){
   coser(s,t=>bols(mix(.14,.86,t),.52+.1*Math.sin(t*Math.PI)),.0155);
   remache(s,...bols(.06,.95),.009,.014);remache(s,...bols(.94,.95),.009,.014);
   // boca del bolsillo delantero
-  const boca=(t,m)=>{const k=t*Math.PI/2;return[mix(.29+m,.478,1-Math.cos(k)),1.985-(.2+m*1.1)*Math.sin(k)]};
+  const boca=(t,m)=>{const k=t*Math.PI/2;return[mix(.29+m,.478,1-Math.cos(k)),2.015-(.215+m*1.1)*Math.sin(k)]};
   coser(s,t=>boca(t,0));coser(s,t=>boca(t,-.014));
   tela.panel(s,(a,b)=>{const q=boca(a,0);return[q[0]+.006+b*.012,q[1]+.012*b+.002]},30,3,-.003,1);
-  remache(s,.298,1.955);remache(s,.462,1.79);
+  remache(s,.298,1.985);remache(s,.462,1.805);
   // canesú, costados, entrepierna, tiro, cintura y ruedo
-  for(const m of[0,.022]){coser(s,t=>[mix(1-UF,.505,t),mix(1.86,1.945,t)+m]);coser(s,t=>[.462+m*.02,mix(.06,1.97,t)],.005)}
-  coser(s,t=>[.474,mix(.06,1.97,t)],.005);coser(s,t=>[.985,mix(.06,1.36,t)]);
-  coser(s,t=>[1-UF-.008,mix(1.56,1.97,t)]);coser(s,t=>[1-UF-.02,mix(1.56,1.97,t)]);
-  coser(s,t=>[t,.055]);coser(s,t=>[mix(UF,1-UF,t),2.104],.0165);coser(s,t=>[mix(UF,1-UF,t),2],.0165);
+  for(const m of[0,.022]){coser(s,t=>[mix(1-UF,.505,t),mix(1.86,1.945,t)+m]);coser(s,t=>[.462+m*.02,mix(.06,2,t)],.005)}
+  coser(s,t=>[.474,mix(.06,2,t)],.005);coser(s,t=>[.985,mix(.06,1.43,t)]);
+  coser(s,t=>[1-UF-.008,mix(1.62,2,t)]);coser(s,t=>[1-UF-.02,mix(1.62,2,t)]);
+  coser(s,t=>[t,.055]);coser(s,t=>[mix(UF,1-UF,t),2.097],.0165);coser(s,t=>[mix(UF,1-UF,t),2.028],.0165);
   // pasacintos
-  for(const u of[.25,.47,.66]){tela.panel(s,(a,b)=>[u+(a-.5)*.026,mix(1.965,2.132,b)],6,12,.034,2);for(const m of[-.006,.006])coser(s,t=>[u+m,mix(1.985,2.115,t)],.037,.022)}
+  for(const u of[.25,.47,.66]){tela.panel(s,(a,b)=>[u+(a-.5)*.026,mix(1.995,2.122,b)],6,12,.034,2);for(const m of[-.006,.006])coser(s,t=>[u+m,mix(2.012,2.108,t)],.037,.022)}
  }
- tela.panel(1,(a,b)=>[UF+a*.014,mix(1.965,2.132,b)],5,12,.0,1);
+ tela.panel(1,(a,b)=>[UF+a*.014,mix(1.995,2.122,b)],5,12,.0,1);
  // bragueta (un solo lado)
- tela.panel(1,(a,b)=>[UF+a*mix(.004,.062,Math.min(1,b*4)**.5),mix(1.66,1.985,b)],10,26,.007,1.3);
- const brag=(t,m)=>t<.72?[UF+.07-m,mix(1.985,1.76,t/.72)]:[UF+(.07-m)*Math.cos((t-.72)/.28*Math.PI/2),1.76-(.085-m)*Math.sin((t-.72)/.28*Math.PI/2)];
+ tela.panel(1,(a,b)=>[UF+a*mix(.004,.062,Math.min(1,b*4)**.5),mix(1.66,2.015,b)],10,26,.007,1.3);
+ const brag=(t,m)=>t<.72?[UF+.07-m,mix(2.015,1.76,t/.72)]:[UF+(.07-m)*Math.cos((t-.72)/.28*Math.PI/2),1.76-(.085-m)*Math.sin((t-.72)/.28*Math.PI/2)];
  coser(1,t=>brag(t,0),.005);coser(1,t=>brag(t,.012),.005);
- coser(1,t=>[UF+.003,mix(1.6,1.98,t)],.009);
- remache(1,UF+.012,2.055,.027,.016);remache(1,UF+.012,2.055,.013,.027);
+ coser(1,t=>[UF+.003,mix(1.63,2.01,t)],.009);
+ remache(1,UF+.012,2.063,.027,.016);remache(1,UF+.012,2.063,.013,.027);
  // etiqueta de cuero, atrás a la derecha
- cuero.panel(-1,(a,b)=>[mix(.69,.825,a),mix(1.965,2.112,b)],22,14,.024,1.2,(a,b)=>[1-a,b]);
- const et=(t,m)=>{const q=[[m,m],[1-m,m],[1-m,1-m],[m,1-m],[m,m]],k=t*4,i=Math.min(3,Math.floor(k)),f=k-i;return[mix(.69,.825,mix(q[i][0],q[i+1][0],f)),mix(1.965,2.112,mix(q[i][1],q[i+1][1],f))]};
+ cuero.panel(-1,(a,b)=>[mix(.705,.812,a),mix(2,2.107,b)],22,14,.024,1.2,(a,b)=>[1-a,b]);
+ const et=(t,m)=>{const q=[[m,m],[1-m,m],[1-m,1-m],[m,1-m],[m,m]],k=t*4,i=Math.min(3,Math.floor(k)),f=k-i;return[mix(.705,.812,mix(q[i][0],q[i+1][0],f)),mix(2,2.107,mix(q[i][1],q[i+1][1],f))]};
  coser(-1,t=>et(t,.07),.026,.022);
  return{tela:tela.geo(),hilo:hilo.geo(),cuero:cuero.geo(),metal:metal.geo()}}
 function lienzo(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
@@ -118,7 +119,7 @@ export function texturas(aniso){
  return{sarga,et,so}}
 // cortes (holgado, bota) y balanceo de la tela, en la tarjeta gráfica
 const VERT=`uniform vec4 uS;uniform vec2 uC,uM;
-vec3 mover(vec3 p){float s=p.x<0.?-1.:1.,l=1.-smoothstep(.95,1.6,p.y),c=s*.228,k=1.+uC.x*.26*l+uC.y*.5*(1.-smoothstep(0.,1.,p.y));
+vec3 mover(vec3 p){float s=p.x<0.?-1.:1.,l=1.-smoothstep(.95,1.6,p.y),c=s*.19,k=1.+uC.x*.26*l+uC.y*.5*(1.-smoothstep(0.,1.,p.y));
 p.x=c+s*uC.x*.04*l+(p.x-c)*k;p.z*=k;p.x*=uM.x;p.z*=uM.x;if(p.y<1.4)p.y=1.4-(1.4-p.y)*uM.y;float h=clamp((2.1-p.y)/2.1,0.,1.),q=h*h;
 p.x+=uS.x*q;p.z+=uS.y*q+sin(uS.z*1.5+s*1.1+p.y*2.)*.016*q;return p;}`;
 export class Jean{
@@ -133,7 +134,7 @@ export class Jean{
   this.hilo=gancho(new M({roughness:.6,side:THREE.DoubleSide}));
   this.cuero=gancho(new M({map:T.et,roughness:.62}));this.metal=gancho(new M({color:'#c07f46',metalness:.95,roughness:.3}));
   this.cuerpo=new THREE.Group;for(const k of['tela','hilo','cuero','metal']){const m=new THREE.Mesh(G[k],this[k]);m.position.y=-1.07;m.frustumCulled=false;this.cuerpo.add(m)}
-  this.sombra=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.5),new THREE.MeshBasicMaterial({map:T.so,transparent:true,depthWrite:false}));this.sombra.rotation.x=-1.25;this.sombra.position.y=-1.24;
+  this.sombra=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.45),new THREE.MeshBasicMaterial({map:T.so,transparent:true,depthWrite:false}));this.sombra.rotation.x=-1.25;this.sombra.position.y=-1.24;
   this.g=new THREE.Group;this.g.add(this.cuerpo,this.sombra);
   this.e={x:0,y:0,s:0,ry:0,rx:0,rz:0};this.v={x:0,y:0,s:0,ry:0,rx:0,rz:0};this.b=[0,0,0,0]}
  medidas(w,l){this.u.uM.value.set(w,l);this.sombra.position.y=.33-1.4*l-.17;this.sombra.scale.x=w}
