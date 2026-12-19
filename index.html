@@ -148,7 +148,7 @@ header nav a:not(:last-child){display:none}header{padding:14px var(--m)}
 <script src="datos.js"></script>
 <script>
 const TEL='',AMERICANA={}; // TEL con código de país (vacío, WhatsApp deja elegir el contacto). AMERICANA: falta la equivalencia del cliente, ej. {36:'W..'}
-const COLORES=[['#0f1c3d','#47699f'],['#233f74','#86a9d8'],['#6587b5','#d3e2f1'],['#0b0c10','#4b4e58']].map(([tinte,claro],i)=>({n:NOMBRES_COLOR[i],id:plano(NOMBRES_COLOR[i]).replace(' ','-'),tinte,claro,hilo:'#dc9433'}));
+const COLORES=[['#111b30','#566f97'],['#24406a','#8fabcb'],['#6583a8','#dbe5ee'],['#0c0d10','#50535b']].map(([tinte,claro],i)=>({n:NOMBRES_COLOR[i],id:plano(NOMBRES_COLOR[i]).replace(' ','-'),tinte,claro,hilo:'#c98f4e'}));
 const CORTES={Recto:'El clásico: cae parejo desde la cadera hasta el ruedo.',Holgado:'Más espacio en el muslo y la pierna, para estar cómodo todo el día.','Bota ancha':'Ajusta en la rodilla y abre abajo, para usar con botas.'};
 const PLURAL={Recto:'rectos',Holgado:'holgados'};
 const wa=t=>`https://wa.me/${TEL}?text=${encodeURIComponent(t)}`;
@@ -229,7 +229,7 @@ function pose(t){const ancho=innerWidth>860,alto=Math.min(1.08,innerHeight/812),
  const s2=ancho?3.1:1.8,B={s:s2,x:(ancho?mw*.52:0)-.2*s2,y:(ancho?.1:mh*.62)-.95*s2,ry:Math.PI+.12+mx*.22*f,rx:.1,rz:0};
  const D={s:ancho?1.1:.55*alto,x:ancho?mw*.42:0,y:ancho?0:mh*.52,ry:Math.PI*2+k*.35*f+.2,rx:.02,rz:0};
  const p=scrollY/innerHeight,a=suave(p),b=suave(p-1),r={};for(const q in A)r[q]=A[q]+(B[q]-A[q])*a+(D[q]-B[q])*b;return r}
-const forma={x:0,y:0},medida={w:1,l:1},META={Recto:[0,0],Holgado:[1,0],'Bota ancha':[-.18,1]};
+const forma={x:0,y:0},medida={w:1,l:1},META={Recto:[0,0],Holgado:[1,0],'Bota ancha':[0,1]};
 let primero=true;
 function cuadro(ms){requestAnimationFrame(cuadro);
  const t=ms/1000,dt=Math.min(.033,t-ant||.016);ant=t;
