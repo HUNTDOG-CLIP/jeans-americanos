@@ -1,0 +1,11 @@
+Marca,Modelo,Corte,Color,Tallas,Largos,Estado
+Wrangler,Cowboy Cut,Recto,Azul oscuro,"38, 42, 46","32, 34",Disponible
+Lee,Regular Fit,Recto,Azul oscuro,"36, 40, 50","30, 32",Disponible
+Lee,Relaxed Fit,Holgado,Azul oscuro,"46, 48",32,No disponible
+Wrangler,Retro,Bota ancha,Azul medio,"36, 38, 40","34, 36",Disponible
+Lee,Regular Fit,Recto,Azul medio,"40, 42, 44","30, 32",Disponible
+Wrangler,Cowboy Cut,Recto,Azul medio,44,36,No disponible
+Wrangler,Relaxed Fit,Holgado,Azul claro,"48, 50, 54","30, 32",Disponible
+Lee,Relaxed Fit,Holgado,Azul claro,"40, 44","32, 34",Disponible
+Wrangler,Cowboy Cut,Recto,Negro,"40, 46","32, 34",Disponible
+Wrangler,Retro,Bota ancha,Negro,"38, 42",34,No disponible

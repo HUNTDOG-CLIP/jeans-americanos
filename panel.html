@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de dueños: pantalones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--cafe:#3b2212;--arena:#f6eedd;--linea:#dccdb0;--mostaza:#f0b429;--verde:#1e6b40}
+*{box-sizing:border-box;margin:0}
+body{font:400 18px/1.45 Gabarito,system-ui,sans-serif;color:var(--cafe);background:var(--arena);padding-bottom:110px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #274a7c;outline-offset:2px}
+.prueba{background:var(--mostaza);padding:11px 20px;font-size:16px}
+main,header{max-width:760px;margin:auto;padding:0 20px}
+header{padding-top:30px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:end}
+h1{font-size:38px;font-weight:800;line-height:1}
+#resumen{margin-top:6px}
+#buscar{width:100%;height:50px;margin:20px 0 8px;padding:0 18px;border:1.5px solid var(--cafe);border-radius:99px;background:#fff}
+ul{list-style:none;padding:0}
+li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:17px 0;border-bottom:1.5px solid var(--linea)}
+li b{font-size:21px;font-weight:800;line-height:1.2}li p{font-size:16px}
+.llave{display:flex;align-items:center;gap:10px;border:0;background:none;padding:8px 0;font-weight:600;min-width:172px;justify-content:flex-end}
+.llave::after{content:"";width:58px;height:32px;border-radius:99px;flex:none;background:radial-gradient(circle at 16px 50%,#fff 12px,transparent 12.8px),#a8967a;transition:background .15s}
+.llave[aria-checked=true]{color:var(--verde)}
+.llave[aria-checked=true]::after{background:radial-gradient(circle at 42px 50%,#fff 12px,transparent 12.8px),var(--verde)}
+.enlace{color:inherit;border:0;background:none;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
+.btn{border:0;border-radius:99px;padding:15px 26px;font-weight:600;background:var(--cafe);color:#fff}
+#agregar{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);box-shadow:0 8px 22px rgba(59,34,18,.35)}
+dialog{width:min(520px,94vw);max-height:92dvh;margin:auto;border:0;border-radius:24px;padding:26px;color:var(--cafe);background:#fff}
+dialog::backdrop{background:rgba(59,34,18,.6)}
+h2{font-size:28px;font-weight:800;margin-bottom:16px}
+label.campo{display:block;font-weight:600;margin-bottom:14px}label.campo input,label.campo select{display:block;width:100%;height:48px;margin-top:5px;padding:0 14px;border:1.5px solid #a8967a;border-radius:12px;background:#fff;font-weight:400}
+fieldset{border:0;padding:0;margin-bottom:16px}legend{font-weight:600;padding:0;margin-bottom:7px}
+.fichas{display:flex;flex-wrap:wrap;gap:7px}.fichas label{position:relative;cursor:pointer}.fichas input{position:absolute;opacity:0;inset:0}
+.fichas span{display:grid;place-items:center;min-width:50px;height:44px;border:1.5px solid #a8967a;border-radius:99px}
+.fichas input:checked+span{background:var(--cafe);border-color:var(--cafe);color:#fff;font-weight:600}.fichas input:focus-visible+span{outline:3px solid #274a7c;outline-offset:2px}
+.pie{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}#error,#no,#aviso{color:#a3230f}#error:not(:empty),#no:not(:empty){margin-bottom:12px}#aviso:not(:empty){margin-top:14px}
+[hidden]{display:none!important}button:disabled{opacity:.55;cursor:wait}
+#acceso{max-width:420px;margin:8vh auto 0}#acceso h1+p{margin:8px 0 22px}
+</style>
+</head>
+<body>
+<p class="prueba" id="prueba" hidden>Versión de prueba, todavía sin contraseña. Los cambios se guardan solo en este navegador.</p>
+<main id="entrar" hidden><form id="acceso"><h1>Entrar al panel</h1><p>Solo para los dueños.</p>
+<label class="campo">Correo<input name="correo" type="email" autocomplete="username" required></label><label class="campo">Contraseña<input name="clave" type="password" autocomplete="current-password" required></label>
+<p id="no" role="alert"></p><button class="btn">Entrar</button></form></main>
+<div id="panel" hidden>
+<header><div><h1>Mis pantalones</h1><p id="resumen" role="status"></p></div><div class="pie"><a class="enlace" href="index.html" target="_blank">Ver la página</a><button class="enlace" id="salir" hidden>Salir</button></div></header>
+<main><p id="aviso" role="alert"></p><input id="buscar" type="search" placeholder="Buscar marca, modelo, color o talla" aria-label="Buscar"><ul id="filas"></ul><p style="margin-top:24px" id="p-reiniciar" hidden><button class="enlace" id="reiniciar">Volver a los datos de muestra</button></p></main>
+<button class="btn" id="agregar">Agregar pantalón</button>
+</div>
+<dialog id="ficha"><form id="form" novalidate><h2 id="titulo"></h2>
+<label class="campo">Marca<select name="marca"></select></label><label class="campo">Modelo<input name="modelo" maxlength="60" autocomplete="off"></label>
+<label class="campo">Color<select name="color"></select></label><label class="campo">Corte<select name="corte"></select></label>
+<fieldset><legend>Tallas que hay</legend><div class="fichas" id="t"></div></fieldset><fieldset><legend>Largos que hay</legend><div class="fichas" id="l"></div></fieldset>
+<p id="error" role="alert"></p><div class="pie"><button class="btn">Guardar</button><button type="button" class="enlace" id="cancelar">Cancelar</button><button type="button" class="enlace" id="borrar">Borrar pantalón</button></div></form></dialog>
+<script src="datos.js"></script>
+<script>
+let P=[],cual=-1,sb;const F=$('#form'),D=$('#ficha'),A=$('#acceso');
+const FALLO='No se guardó. Revisá la conexión y probá de nuevo. Si sigue, salí y volvé a entrar.';
+// Guarda un pantalón (nuevo si no tiene id) o lo borra. Sin Supabase, queda en este navegador.
+async function grabar(i,p){
+ if(sb){const t=sb.from('pantalones'),f=p&&{marca:p.marca,modelo:p.modelo,corte:p.corte,color:p.color,tallas:p.t,largos:p.l,disponible:p.hay};
+  const{data,error}=await(!p?t.delete().eq('id',P[i].id):i<0?t.insert(f):t.update(f).eq('id',P[i].id)).select();
+  if(error||!data.length)throw error||'sin permiso'; // sin permiso, la base no da error: devuelve cero filas
+  if(p)p=deFila(data[0])}
+ p?i<0?P.unshift(p):P[i]=p:P.splice(i,1);if(!sb)guardar(P);pintar()}
+async function con(b,hacer,donde){b.disabled=true;$(donde).textContent='';try{await hacer();return true}catch{$(donde).textContent=FALLO}finally{b.disabled=false}}
+function pintar(){const q=plano($('#buscar').value).split(/\s+/).filter(Boolean),h=P.filter(p=>p.hay).length;
+ $('#resumen').textContent=`${h} disponibles, ${P.length-h} no disponibles`;
+ $('#filas').innerHTML=P.map((p,i)=>{const n=`${p.marca} ${p.modelo} ${p.color}`,txt=plano(`${n} ${p.corte} ${p.t.join(' ')}`);if(!q.every(x=>txt.includes(x)))return'';
+  return`<li><div><b>${esc(p.marca)} ${esc(p.modelo)}</b><p>${esc(p.color)}, ${esc(p.corte.toLowerCase())}</p><p>Tallas ${esc(p.t.join(', '))}${p.l.length?`. Largos ${esc(p.l.join(', '))}`:''}</p></div><div style="text-align:right"><button class="llave" role="switch" aria-checked="${p.hay}" aria-label="${esc(n)}, disponible" data-i="${i}">${p.hay?'Disponible':'No disponible'}</button><button class="enlace" data-e="${i}" aria-label="Editar ${esc(n)}">Editar</button></div></li>`}).join('')||'<li>No encontramos pantalones con esa búsqueda.</li>'}
+function abrir(i){cual=i;const p=P[i]||{marca:MARCAS[0],modelo:'',color:NOMBRES_COLOR[0],corte:NOMBRES_CORTE[0],t:[],l:[]};
+ $('#titulo').textContent=i<0?'Agregar pantalón':'Editar pantalón';$('#borrar').hidden=i<0;$('#error').textContent='';
+ for(const[k,o]of[['marca',MARCAS],['color',NOMBRES_COLOR],['corte',NOMBRES_CORTE]])F[k].innerHTML=[...new Set([...o,p[k]])].map(x=>`<option${x==p[k]?' selected':''}>${esc(x)}</option>`).join('');
+ F.modelo.value=p.modelo;for(const[k,o]of[['t',TALLAS],['l',LARGOS]])$('#'+k).innerHTML=o.map(v=>`<label><input type="checkbox" value="${v}"${p[k].includes(v)?' checked':''}><span>${v}</span></label>`).join('');D.showModal()}
+$('#filas').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)return abrir(+b.dataset.e);const i=+b.dataset.i;await con(b,()=>grabar(i,{...P[i],hay:!P[i].hay}),'#aviso');$(`[data-i="${i}"]`)?.focus()};
+F.onsubmit=async e=>{e.preventDefault();const m=k=>$$(`#${k} input:checked`).map(x=>+x.value),p={marca:F.marca.value,modelo:F.modelo.value.trim(),color:F.color.value,corte:F.corte.value,t:m('t'),l:m('l'),hay:cual<0||P[cual].hay};
+ if(!p.modelo||!p.t.length){$('#error').textContent=!p.modelo?'Escribí el modelo.':'Marcá al menos una talla.';return}
+ if(await con(e.submitter||F.querySelector('.btn'),()=>grabar(cual,p),'#error'))D.close()};
+$('#agregar').onclick=()=>abrir(-1);$('#cancelar').onclick=()=>D.close();$('#buscar').oninput=pintar;
+$('#borrar').onclick=async e=>{if(confirm('¿Borrar este pantalón de la lista?')&&await con(e.currentTarget,()=>grabar(cual),'#error'))D.close()};
+$('#reiniciar').onclick=()=>{if(confirm('Se pierden los cambios de prueba. ¿Seguimos?')){localStorage.removeItem(CLAVE);traer()}};
+const traer=()=>cargar().then(x=>{P=x;pintar()}).catch(()=>{$('#resumen').textContent='No pudimos cargar la lista. Revisá la conexión y recargá la página.'});
+const ver=dentro=>{$('#entrar').hidden=dentro;$('#panel').hidden=!dentro;if(dentro)traer()};
+// Entrar no alcanza: la cuenta también tiene que estar anotada como dueño.
+async function esDueno(){const{data,error}=await sb.from('duenos').select('id');if(error)throw error;if(data.length)return true;await sb.auth.signOut();$('#no').textContent='Esta cuenta no tiene permiso para usar el panel.'}
+A.onsubmit=async e=>{e.preventDefault();const b=A.querySelector('.btn');b.disabled=true;$('#no').textContent='';
+ try{const{error}=await sb.auth.signInWithPassword({email:A.correo.value.trim(),password:A.clave.value});
+  if(error)$('#no').textContent={invalid_credentials:'El correo o la contraseña no coinciden.',email_not_confirmed:'Falta confirmar el correo de esta cuenta en Supabase.',over_request_rate_limit:'Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.'}[error.code]||`No pudimos entrar. Probá de nuevo en un momento. (${error.code||error.status||'sin conexión'})`;
+  else if(await esDueno()){A.reset();ver(true)}}
+ catch{$('#no').textContent='No pudimos entrar. Revisá la conexión y probá de nuevo.'}b.disabled=false};
+$('#salir').onclick=async()=>{await sb.auth.signOut({scope:'local'});P=[];ver(false)};
+(async()=>{
+ if(!SUPA_URL){$('#prueba').hidden=$('#p-reiniciar').hidden=false;return ver(true)}
+ $('#salir').hidden=false;
+ try{const{createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm');sb=createClient(SUPA_URL,SUPA_CLAVE);
+  const{data}=await sb.auth.getSession();ver(!!data.session&&!!await esDueno())}
+ catch{ver(false);$('#no').textContent='No pudimos conectar. Revisá la conexión y recargá la página.'}
+ sb?.auth.onAuthStateChange(ev=>{if(ev=='SIGNED_OUT'){P=[];if(D.open)D.close();ver(false)}})
+})();
+</script>
+</body>
+</html>
